@@ -1060,17 +1060,17 @@ setClass("flowSet",
          data=data.frame(),
          varMetadata=data.frame())),
          validity=function(object){
-             ## Make sure that all of our samples list
-             name.check <- is.na(match(sampleNames(object), ls(object@frames,
-                                                               all.names=TRUE)))
+             ## Validate the paired flowSet slots. Subclasses may expose
+             ## sample names from a separate backing store.
+             sn <- sampleNames(object@phenoData)
+             name.check <- is.na(match(sn, ls(object@frames, all.names=TRUE)))
              if(any(name.check)) {
-                 name.list <- paste(sampleNames(object)[name.check], sep=",")
+                 name.list <- paste(sn[name.check], sep=",")
                  return(paste("These objects are not in the data environment:",
                               name.list))
              }
              
              ##Ensure that all frames match our colnames
-			 sn <- sampleNames(object)
 			 coln <- colnames(object@frames[[sn[1]]])
              if(!all(sapply(sn, function(i) {
                  x <- get(i, env=object@frames)
